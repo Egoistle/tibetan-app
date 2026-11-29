@@ -2,6 +2,7 @@
 // body can contain HTML. It is placed inside a <p>, so use <br>, <b> and <span>,
 // not block tags like <p>, <div> or <ul>.
 // Backticks (`...`) let a body run over several lines.
+// track: "literary" puts a lesson in the Literary list. Lessons without a track are spoken.
 
 const lessons = [
     {
@@ -201,5 +202,32 @@ The fricatives <span lang="bo">ཞ ཟ</span> stay low with or without a prefix:
             { tibetan: "ཁོང་དགེ་རྒན་རེད།", wylie: "khong dge rgan red", ipa: "/kʰoŋ˥ ke˩˧.kɛ̃˥ ɹeʔ˩˧˨/", english: "He/she is a teacher." },
             { tibetan: "འདི་དེབ་རེད།", wylie: "'di deb red", ipa: "/ti˩˧ tʰep˩˧˨ ɹeʔ˩˧˨/", english: "This is a book." }
         ]
+    },
+
+    // ===== Literary Tibetan (placeholders, real lessons come later) =====
+    {
+        track: "literary",
+        title: "Literary 1: The genitive ཀྱི་",
+        summary: "Placeholder: how 'of' is written",
+        body: `<i>Coming soon.</i> Literary Tibetan marks "of" with a particle after the noun. Its spelling depends on the last letter of the word before it: <span lang="bo">ཀྱི་ གྱི་ གི་ འི་ ཡི་</span>.`,
+        examples: [
+            { tibetan: "སངས་རྒྱས་ཀྱི་ཆོས།", wylie: "sangs rgyas kyi chos", ipa: "/saŋ˥.cɛː˥ ci˥ tɕʰøː˥˧/", english: "the Dharma of the Buddha" }
+        ]
+    },
+    {
+        track: "literary",
+        title: "Literary 2: The agentive ཀྱིས་",
+        summary: "Placeholder: marking who does the action",
+        body: `<i>Coming soon.</i> The person who does an action gets a particle that looks like the genitive plus <span lang="bo">ས</span>: <span lang="bo">ཀྱིས་ གྱིས་ གིས་ ས་ ཡིས་</span>.`,
+        examples: [
+            { tibetan: "བླ་མས་ཆོས་གསུངས།", wylie: "bla mas chos gsungs", ipa: "/la˥.mɛː˥ tɕʰøː˥˧ suŋ˥/", english: "The lama taught the Dharma." }
+        ]
+    },
+    {
+        track: "literary",
+        title: "Literary 3: Reading a prayer",
+        summary: "Placeholder: a short verse, word by word",
+        body: `<i>Coming soon.</i> A short prayer read slowly, with each word and particle explained.`,
+        examples: []
     }
 ];

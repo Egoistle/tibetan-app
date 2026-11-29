@@ -183,8 +183,10 @@
         #export-btn,
         #import-btn,
         #word-list button,
+        #grammar-modes button,
         #script-modes button,
-        #pagination button {
+        #pagination button,
+        #typing-skip {
             padding: 10px 16px;
             background: var(--maroon);
             color: var(--cream);
@@ -405,8 +407,9 @@
             font-family: "Kailasa", serif;
         }
 
-        /* ===== Script tab: mode buttons ===== */
-        #script-modes {
+        /* ===== Mode buttons (Grammar: spoken/literary, Script: letters/typing/syllables) ===== */
+        #script-modes,
+        #grammar-modes {
             display: flex;
             justify-content: space-between;
             /* the negative side margins cancel .content's 16px padding,
@@ -414,18 +417,49 @@
             margin: 0 -16px;
         }
 
-        #script-modes button {
+        #script-modes button,
+        #grammar-modes button {
             margin-top: 8px;
             font-size: 1.6em;
         }
 
         /* only the inner corners are rounded */
-        #script-modes [data-mode="letters"] {
+        #script-modes [data-mode="letters"],
+        #grammar-modes [data-track="spoken"] {
             border-radius: 0 13px 13px 0;
         }
 
-        #script-modes [data-mode="syllables"] {
+        #script-modes [data-mode="typing"] {
+            border-radius: 13px;
+        }
+
+        #script-modes [data-mode="syllables"],
+        #grammar-modes [data-track="literary"] {
             border-radius: 13px 0 0 13px;
+        }
+
+        /* ===== Script tab: which mode is shown =====
+           JavaScript sets data-mode on #script; only the matching part is shown. */
+        #letter-quiz,
+        #syllable-drill,
+        #typing-practice {
+            display: none;
+        }
+
+        #script[data-mode="letters"] #letter-quiz {
+            display: block;
+        }
+
+        #script[data-mode="syllables"] #syllable-drill {
+            display: block;
+        }
+
+        /* typing practice: everything in one centered column */
+        #script[data-mode="typing"] #typing-practice {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
         }
 
         /* ===== Script tab: letter quiz ===== */
@@ -489,18 +523,9 @@
         }
 
         /* ===== Script tab: syllable drill ===== */
-        #syllable-drill,
         #drill-rating,
         #drill-back {
             display: none;
-        }
-
-        #script.syllables #letter-quiz {
-            display: none;
-        }
-
-        #script.syllables #syllable-drill {
-            display: block;
         }
 
         #drill-start {
@@ -577,6 +602,38 @@
             border-radius: 0 0 10px 10px;
         }
 
+        /* ===== Script tab: typing practice ===== */
+        #typing-target {
+            margin: 24px 0 0;
+            font-family: "Jomolhari", "Kailasa", serif;
+            font-size: 2.2em;
+            text-align: center;
+        }
+
+        /* full width on a phone, but never wider than 520px on a big screen */
+        #typing-input {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 520px;
+            padding: 5px;
+            text-align: center;
+            background-color: var(--beige);
+            color: #494949;
+            border: 2px solid var(--gold);
+            border-radius: 6px;
+            appearance: none;
+            font-family: "Kailasa", serif;
+            font-size: 1.6em;
+        }
+
+        #typing-input.wrong {
+            border-color: var(--pink);
+        }
+
+        #typing-input.done {
+            border-color: var(--green);
+        }
+
         /* ===== Hover and pressed states =====
            Kept together at the end: :active must come after :hover to win. */
         @media (hover: hover) {
@@ -596,7 +653,9 @@
             #import-btn:hover,
             #word-list button:hover,
             #script-modes button:hover,
-            #pagination button:hover {
+            #grammar-modes button:hover,
+            #pagination button:hover,
+            #typing-skip:hover {
                 background: var(--maroon-hover);
             }
         }
@@ -629,10 +688,14 @@
         #word-list button:active,
         #script-modes button:active,
         #script-modes button.active,
-        #pagination button:active {
+        #grammar-modes button:active,
+        #grammar-modes button.active,
+        #pagination button:active,
+        #typing-skip:active {
             background: var(--maroon-pressed);
             transition: none;
         }
+
     </style>
 </head>
 
@@ -673,7 +736,7 @@
                     <select id="pos-filter">
                         <option value="all">All</option>
                         <option value="noun">Nouns</option>
-                        <option value="verb">verbs</option>
+                        <option value="verb">Verbs</option>
                         <option value="adjective">Adjectives</option>
                         <option value="adverb">Adverbs</option>
                         <option value="pronoun">Pronouns</option>
@@ -704,6 +767,10 @@
                 <p lang="bo">བརྡ་སྤྲོད་</p>
             </header>
             <div class="content">
+                <div id="grammar-modes">
+                    <button data-track="spoken">Spoken</button>
+                    <button data-track="literary">Literary</button>
+                </div>
                 <div id="lesson-list"></div>
                 <div id="lesson-view">
                     <button id="lesson-back">Back</button>
@@ -711,7 +778,7 @@
                 </div>
             </div>
         </section>
-        <section id="script">
+        <section id="script" data-mode="letters">
             <header>
                 <h1>Script</h1>
                 <p lang="bo">དབུ་ཅན་</p>
@@ -719,6 +786,7 @@
             <div class="content">
                 <div id="script-modes">
                     <button data-mode="letters" class="active">Letters</button>
+                    <button data-mode="typing">Typing</button>
                     <button data-mode="syllables">Syllables</button>
                 </div>
                 <div id="letter-quiz">
@@ -743,6 +811,13 @@
                         <button id="drill-read">Read it</button>
                     </div>
                     <p id="drill-best"></p>
+                </div>
+                <div id="typing-practice">
+                    <p id="typing-target" lang="bo"></p>
+                    <input id="typing-input" lang="bo" autocomplete="off" autocorrect="off" autocapitalize="off"
+                        spellcheck="false">
+                    <button id="typing-skip">Skip</button>
+                    <p id="typing-stats"></p>
                 </div>
             </div>
         </section>
@@ -770,11 +845,77 @@
     <script src="syllables.js"></script>
     <script src="tibetan-sort.js"></script>
     <script>
+        // Sections, in order:
+        //   1. Helpers
+        //   2. Saved data (everything kept in localStorage)
+        //   3. Backup (export / import)
+        //   4. Tabs
+        //   5. Study tab: flashcards
+        //   6. Dictionary tab
+        //   7. Grammar tab
+        //   8. Script tab: mode buttons
+        //   9. Script tab: letter quiz
+        //  10. Script tab: syllable drill
+        //  11. Script tab: typing practice
+        //  12. Startup (runs once when the app opens)
+        //
+        // Sections 1 to 11 only define things: variables, functions and button listeners.
+        // Nothing is drawn on screen until the startup section at the bottom.
+
+
+        // ===== 1. Helpers =====
+
+        const DAY = 24 * 60 * 60 * 1000;
+
+        function randomItem(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function shuffle(list) {
+            const copy = list.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+
+        // ===== 2. Saved data =====
+        // Each one is loaded from localStorage, or starts empty the first time.
+
+        const saved = localStorage.getItem("progress");
+        const progress = saved ? JSON.parse(saved) : {};
+
+        function saveProgress() {
+            localStorage.setItem("progress", JSON.stringify(progress));
+        }
+
+        const savedDeck = localStorage.getItem("deck");
+        const deck = savedDeck ? JSON.parse(savedDeck) : [];
+
+        function saveDeck() {
+            localStorage.setItem("deck", JSON.stringify(deck));
+        }
+
+        const savedStats = localStorage.getItem("letterStats");
+        const letterStats = savedStats ? JSON.parse(savedStats) : {};
+
+        const savedTyping = localStorage.getItem("typingHistory");
+        const typingHistory = savedTyping ? JSON.parse(savedTyping) : [];
+
+        let bestScore = Number(localStorage.getItem("bestScore"));
+
+
+        // ===== 3. Backup =====
+
         function exportBackup() {
             const backup = {
                 progress: progress,
                 deck: deck,
-                letterStats: letterStats
+                letterStats: letterStats,
+                typingHistory: typingHistory,
+                bestScore: bestScore
             };
             const json = JSON.stringify(backup);
             const file = new File([json], "tibetan-backup.json", { type: "application/json" });
@@ -805,6 +946,13 @@
                     localStorage.setItem("progress", JSON.stringify(backup.progress));
                     localStorage.setItem("deck", JSON.stringify(backup.deck));
                     localStorage.setItem("letterStats", JSON.stringify(backup.letterStats));
+                    // older backups don't have these two, so only restore them if they're there
+                    if (backup.typingHistory) {
+                        localStorage.setItem("typingHistory", JSON.stringify(backup.typingHistory));
+                    }
+                    if (backup.bestScore) {
+                        localStorage.setItem("bestScore", backup.bestScore);
+                    }
                     location.reload();
                 } catch (error) {
                     alert("That file doesn't look like a backup.");
@@ -812,195 +960,37 @@
             });
         });
 
-        const posAbbr = {
-            "noun": "n.",
-            "verb": "v.",
-            "adjective": "adj.",
-            "adverb": "adv.",
-            "pronoun": "prn.",
-            "number": "num.",
-            "question word": "q.",
-            "phrase": "phr.",
-            "particle": "part."
-        };
 
-        const DAY = 24 * 60 * 60 * 1000;
-        const saved = localStorage.getItem("progress");
-        const progress = saved ? JSON.parse(saved) : {};
-        function saveProgress() {
-            localStorage.setItem("progress", JSON.stringify(progress));
-        }
+        // ===== 4. Tabs =====
 
-        const savedDeck = localStorage.getItem("deck");
-        const deck = savedDeck ? JSON.parse(savedDeck) : [];
+        const tabButtons = document.querySelectorAll("nav button");
 
-        function saveDeck() {
-            localStorage.setItem("deck", JSON.stringify(deck));
-        }
-
-        function showWords(wordsToShow) {
-            const list = document.getElementById("word-list");
-            list.innerHTML = "";
-
-            if (wordsToShow.length === 0) {
-                list.innerHTML = "<p>No words found</p>";
-                return;
-            }
-            wordsToShow.slice(page * 30, page * 30 + 30).forEach(function (word) {
-                const inDeck = deck.includes(word.wylie);
-                list.innerHTML += `
-                <div class="word">
-                    <p lang="bo">${word.tibetan}</p>
-                    <p class="ipa">${word.ipa}</p>
-                    <p class="answer">${word.wylie} · ${word.english}</p>
-                    <p class="pos">${posAbbr[word.pos]}</p>
-                    ${inDeck
-                        ? `<button class="review-now" data-wylie="${word.wylie}">Review now</button>`
-                        : `<button class="add-card" data-wylie="${word.wylie}">Add to my cards</button>`
-                    }
-                </div>
-                `;
+        function showScreen(name) {
+            stopDrillIfRunning();
+            document.querySelectorAll("section").forEach(function (section) {
+                section.classList.remove("active");
             });
-        }
-
-        document.getElementById("word-list").addEventListener("click", function (event) {
-            if (event.target.classList.contains("add-card")) {
-                const wylie = event.target.dataset.wylie;
-                if (!deck.includes(wylie)) {
-                    deck.push(wylie);
-                    saveDeck();
-                    event.target.textContent = "Review now";
-                    event.target.classList.replace("add-card", "review-now");
-                    buildQueue();
-                    showCard();
-                }
-            } else if (event.target.classList.contains("review-now")) {
-                const wylie = event.target.dataset.wylie;
-                const word = words.find(function (w) {
-                    return w.wylie === wylie;
-                });
-                const p = getProgress(word);
-                p.interval = 0;
-                p.due = Date.now();
-                saveProgress();
-                buildQueue();
-                showCard();
-                const btn = event.target;
-                btn.textContent = "Added to review";
-                setTimeout(function () {
-                    btn.textContent = "Review now";
-                }, 1500);
-            }
-        });
-
-        let page = 0;
-        let totalPages = 1;
-
-        function sortWords(list) {
-            const by = document.getElementById("sort-by").value;
-            const copy = list.slice();
-            copy.sort(function (a, b) {
-                if (by === "tibetan") {
-                    return compareTibetan(a.tibetan, b.tibetan);
-                }
-                return (a[by].replace(/'/g, "")).localeCompare(b[by].replace(/'/g, ""));
+            document.getElementById(name).classList.add("active");
+            tabButtons.forEach(function (btn) {
+                btn.classList.remove("active");
             });
-            return copy;
+            document.querySelector('nav button[data-tab="' + name + '"]').classList.add("active");
+            document.getElementById("grammar").classList.remove("reading");
+            localStorage.removeItem("lesson");
+            localStorage.setItem("tab", name);
         }
 
-        function filterWords(list) {
-            const query = searchBox.value.toLowerCase();
-            const pos = document.getElementById("pos-filter").value;
-            return list.filter(function (word) {
-                return (pos === "all" || word.pos === pos)
-                && (word.english.toLowerCase().includes(query)
-                || word.wylie.toLowerCase().includes(query)
-                || word.tibetan.includes(query));
-        });
-    }
-
-        function refreshDictionary() {
-            const results = filterWords(words);
-            totalPages = Math.max(Math.ceil(results.length / 30), 1);
-            document.getElementById("page-count").textContent = "Page " + (page + 1) + "/" + totalPages;
-
-            // First only from the 2nd page on, Last only until 3 pages before the end
-            document.getElementById("first").classList.toggle("hidden", page < 1);
-            document.getElementById("last").classList.toggle("hidden", page > totalPages - 2);
-            const sorted = sortWords(results);
-            showWords(sorted);
-        }
-
-        const searchBox = document.getElementById("search");
-        searchBox.addEventListener("input", function () {
-            page = 0;
-            refreshDictionary();
+        tabButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                showScreen(button.dataset.tab);
+            });
         });
 
-        document.getElementById("sort-by").addEventListener("change", function () {
-            page = 0;
-            refreshDictionary();
-        });
 
-        document.getElementById("pos-filter").addEventListener("change", function () {
-            page = 0;
-            refreshDictionary();
-        });
-
-        document.getElementById("next").addEventListener("click", function () {
-            if (page < totalPages - 1) {
-                page += 1;
-                refreshDictionary();
-            }
-        });
-
-        document.getElementById("first").addEventListener("click", function () {
-            page = 0;
-            refreshDictionary();
-        });
-
-        document.getElementById("last").addEventListener("click", function () {
-            page = totalPages - 1;
-            refreshDictionary();
-        });
-
-        document.getElementById("previous").addEventListener("click", function () {
-            if (page > 0) {
-                page -= 1;
-                refreshDictionary();
-            }
-        });
-
-        refreshDictionary();
+        // ===== 5. Study tab: flashcards =====
 
         const card = document.getElementById("flashcard");
-
-        const goodButton = document.getElementById("good");
-        const againButton = document.getElementById("again");
-
-        function showCard() {
-            document.getElementById("rating").classList.toggle("hidden", queue.length === 0);
-            if (queue.length === 0) {
-                card.querySelector(".front").textContent = "All done!";
-                card.querySelector(".ipa").textContent = "";
-                card.querySelector(".answer").textContent = "";
-                card.classList.remove("flipped");
-                return;
-            }
-            const word = queue[0];
-            card.querySelector(".front").textContent = word.tibetan;
-            card.querySelector(".ipa").textContent = word.ipa;
-            card.querySelector(".answer").textContent = word.wylie + " · " + word.english;
-            card.classList.remove("flipped");
-        }
-
-        card.addEventListener("click", function () {
-            if (queue.length === 0) {
-                card.classList.remove("flipped");
-                return;
-            }
-            card.classList.toggle("flipped");
-        })
+        let queue = [];
 
         function getProgress(word) {
             if (!progress[word.wylie]) {
@@ -1009,14 +999,36 @@
             return progress[word.wylie];
         }
 
-        let queue = [];
-
+        // the cards to review now: words in my deck that are due
         function buildQueue() {
             queue = words.filter(function (word) {
                 return getProgress(word).due <= Date.now() && deck.includes(word.wylie);
             });
         }
 
+        function showCard() {
+            document.getElementById("rating").classList.toggle("hidden", queue.length === 0);
+            card.classList.remove("flipped");
+            if (queue.length === 0) {
+                card.querySelector(".front").textContent = "All done!";
+                card.querySelector(".ipa").textContent = "";
+                card.querySelector(".answer").textContent = "";
+                return;
+            }
+            const word = queue[0];
+            card.querySelector(".front").textContent = word.tibetan;
+            card.querySelector(".ipa").textContent = word.ipa;
+            card.querySelector(".answer").textContent = word.wylie + " · " + word.english;
+        }
+
+        card.addEventListener("click", function () {
+            if (queue.length === 0) {
+                return;
+            }
+            card.classList.toggle("flipped");
+        });
+
+        // Got it: wait 1 day, then 2, 4, 8... (at most 30)
         function rateGood() {
             if (queue.length === 0) {
                 return;
@@ -1033,6 +1045,7 @@
             showCard();
         }
 
+        // Again: back to the end of today's queue
         function rateAgain() {
             if (queue.length === 0) {
                 return;
@@ -1046,36 +1059,169 @@
             showCard();
         }
 
-        goodButton.addEventListener("click", rateGood);
+        document.getElementById("good").addEventListener("click", rateGood);
+        document.getElementById("again").addEventListener("click", rateAgain);
 
-        againButton.addEventListener("click", rateAgain);
 
-        const buttons = document.querySelectorAll("nav button");
+        // ===== 6. Dictionary tab =====
 
-        buttons.forEach(function (button) {
-            button.addEventListener("click", function () {
-                showScreen(button.dataset.tab);
+        const WORDS_PER_PAGE = 30;
+        let page = 0;
+        let totalPages = 1;
+
+        const searchBox = document.getElementById("search");
+        const posFilter = document.getElementById("pos-filter");
+        const sortBy = document.getElementById("sort-by");
+
+        const posAbbr = {
+            "noun": "n.",
+            "verb": "v.",
+            "adjective": "adj.",
+            "adverb": "adv.",
+            "pronoun": "prn.",
+            "number": "num.",
+            "question word": "q.",
+            "phrase": "phr.",
+            "particle": "part."
+        };
+
+        function filterWords(list) {
+            const query = searchBox.value.toLowerCase();
+            const pos = posFilter.value;
+            return list.filter(function (word) {
+                return (pos === "all" || word.pos === pos)
+                    && (word.english.toLowerCase().includes(query)
+                        || word.wylie.toLowerCase().includes(query)
+                        || word.tibetan.includes(query));
             });
-        });
-        function showScreen(name) {
-            stopDrillIfRunning();
-            document.querySelectorAll("section").forEach(function (section) {
-                section.classList.remove("active");
-            });
-            document.getElementById(name).classList.add("active");
-            document.querySelectorAll("nav button").forEach(function (btn) {
-                btn.classList.remove("active");
-            });
-            document.querySelector('nav button[data-tab="' + name + '"]').classList.add("active");
-            document.getElementById("grammar").classList.remove("reading");
-            localStorage.removeItem("lesson");
-            localStorage.setItem("tab", name);
         }
 
-        function showLessons(lessons) {
+        function sortWords(list) {
+            const by = sortBy.value;
+            const copy = list.slice();
+            copy.sort(function (a, b) {
+                if (by === "tibetan") {
+                    return compareTibetan(a.tibetan, b.tibetan);
+                }
+                return (a[by].replace(/'/g, "")).localeCompare(b[by].replace(/'/g, ""));
+            });
+            return copy;
+        }
+
+        function showWords(wordsToShow) {
+            const list = document.getElementById("word-list");
+            list.innerHTML = "";
+
+            if (wordsToShow.length === 0) {
+                list.innerHTML = "<p>No words found</p>";
+                return;
+            }
+            const start = page * WORDS_PER_PAGE;
+            wordsToShow.slice(start, start + WORDS_PER_PAGE).forEach(function (word) {
+                const inDeck = deck.includes(word.wylie);
+                list.innerHTML += `
+                <div class="word">
+                    <p lang="bo">${word.tibetan}</p>
+                    <p class="ipa">${word.ipa}</p>
+                    <p class="answer">${word.wylie} · ${word.english}</p>
+                    <p class="pos">${posAbbr[word.pos] || ""}</p>
+                    ${inDeck
+                        ? `<button class="review-now" data-wylie="${word.wylie}">Review now</button>`
+                        : `<button class="add-card" data-wylie="${word.wylie}">Add to my cards</button>`
+                    }
+                </div>
+                `;
+            });
+        }
+
+        function refreshDictionary() {
+            const results = filterWords(words);
+            totalPages = Math.max(Math.ceil(results.length / WORDS_PER_PAGE), 1);
+            document.getElementById("page-count").textContent = "Page " + (page + 1) + "/" + totalPages;
+
+            // First is hidden on the first page, Last is hidden on the last page
+            document.getElementById("first").classList.toggle("hidden", page < 1);
+            document.getElementById("last").classList.toggle("hidden", page > totalPages - 2);
+            showWords(sortWords(results));
+        }
+
+        // one listener for every button in the list (event delegation)
+        document.getElementById("word-list").addEventListener("click", function (event) {
+            const btn = event.target;
+            const wylie = btn.dataset.wylie;
+
+            if (btn.classList.contains("add-card")) {
+                if (!deck.includes(wylie)) {
+                    deck.push(wylie);
+                    saveDeck();
+                    btn.textContent = "Review now";
+                    btn.classList.replace("add-card", "review-now");
+                    buildQueue();
+                    showCard();
+                }
+            } else if (btn.classList.contains("review-now")) {
+                const word = words.find(function (w) {
+                    return w.wylie === wylie;
+                });
+                const p = getProgress(word);
+                p.interval = 0;
+                p.due = Date.now();
+                saveProgress();
+                buildQueue();
+                showCard();
+                btn.textContent = "Added to review";
+                setTimeout(function () {
+                    btn.textContent = "Review now";
+                }, 1500);
+            }
+        });
+
+        // searching, filtering or sorting starts again from page 1
+        function backToFirstPage() {
+            page = 0;
+            refreshDictionary();
+        }
+
+        searchBox.addEventListener("input", backToFirstPage);
+        posFilter.addEventListener("change", backToFirstPage);
+        sortBy.addEventListener("change", backToFirstPage);
+        document.getElementById("first").addEventListener("click", backToFirstPage);
+
+        document.getElementById("previous").addEventListener("click", function () {
+            if (page > 0) {
+                page -= 1;
+                refreshDictionary();
+            }
+        });
+
+        document.getElementById("next").addEventListener("click", function () {
+            if (page < totalPages - 1) {
+                page += 1;
+                refreshDictionary();
+            }
+        });
+
+        document.getElementById("last").addEventListener("click", function () {
+            page = totalPages - 1;
+            refreshDictionary();
+        });
+
+
+        // ===== 7. Grammar tab =====
+
+        let currentTrack = localStorage.getItem("track") || "spoken";
+        const trackButtons = document.querySelectorAll("#grammar-modes button");
+
+        // Shows only the lessons of the current track. Each card keeps its index
+        // in the FULL lessons list, so openLesson finds the right lesson.
+        function showLessons() {
             const list = document.getElementById("lesson-list");
             list.innerHTML = "";
             lessons.forEach(function (lesson, i) {
+                const track = lesson.track || "spoken";
+                if (track !== currentTrack) {
+                    return;
+                }
                 list.innerHTML += `
                 <div class="lesson-card" data-index="${i}">
                     <h2>${lesson.title}</h2>
@@ -1089,10 +1235,31 @@
                 });
             });
         }
-        showLessons(lessons);
+
+        function showTrack(track) {
+            currentTrack = track;
+
+            trackButtons.forEach(function (btn) {
+                btn.classList.remove("active");
+            });
+            document.querySelector('#grammar-modes [data-track="' + track + '"]').classList.add("active");
+
+            localStorage.setItem("track", track);
+            showLessons();
+        }
+
+        trackButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                showTrack(button.dataset.track);
+            });
+        });
+
         function openLesson(index) {
-            localStorage.setItem("lesson", index);
             const lesson = lessons[index];
+            if (!lesson) {
+                return;
+            }
+            localStorage.setItem("lesson", index);
             let html = `<h2>${lesson.title}</h2><p>${lesson.body}</p>`;
 
             lesson.examples.forEach(function (ex) {
@@ -1105,17 +1272,43 @@
                     </div>
                 `;
             });
-            
+
             document.getElementById("lesson-content").innerHTML = html;
             document.getElementById("grammar").classList.add("reading");
         }
 
-        const lessonBack = document.getElementById("lesson-back");
-
-        lessonBack.addEventListener("click", function () {
+        document.getElementById("lesson-back").addEventListener("click", function () {
             document.getElementById("grammar").classList.remove("reading");
             localStorage.removeItem("lesson");
         });
+
+
+        // ===== 8. Script tab: mode buttons =====
+
+        const modeButtons = document.querySelectorAll("#script-modes button");
+
+        function showMode(mode) {
+            document.getElementById("script").dataset.mode = mode;
+            if (mode !== "syllables") {
+                stopDrillIfRunning();
+            }
+
+            modeButtons.forEach(function (btn) {
+                btn.classList.remove("active");
+            });
+            document.querySelector('#script-modes [data-mode="' + mode + '"]').classList.add("active");
+
+            localStorage.setItem("scriptMode", mode);
+        }
+
+        modeButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                showMode(button.dataset.mode);
+            });
+        });
+
+
+        // ===== 9. Script tab: letter quiz =====
 
         const letterGroups = [
             [{ letter: "ཀ", wylie: "ka" }, { letter: "ཁ", wylie: "kha" }, { letter: "ག", wylie: "ga" }, { letter: "ང", wylie: "nga" }],
@@ -1128,25 +1321,17 @@
             [{ letter: "ཧ", wylie: "ha" }, { letter: "ཨ", wylie: "a" }]
         ];
 
-        function randomItem(list) {
-            return list[Math.floor(Math.random() * list.length)];
-        }
-
-        function shuffle(list) {
-            const copy = list.slice();
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
+        // every letter together with its group (the group gives the answer options)
+        const allLetters = [];
+        letterGroups.forEach(function (group) {
+            group.forEach(function (item) {
+                allLetters.push({ item: item, group: group });
+            });
+        });
 
         let quizAnswer = null;
         let answered = false;
         let lastLetter = null;
-
-        const savedStats = localStorage.getItem("letterStats");
-        const letterStats = savedStats ? JSON.parse(savedStats) : {};
 
         function getStats(letter) {
             if (!letterStats[letter]) {
@@ -1155,17 +1340,11 @@
             return letterStats[letter];
         }
 
+        // letters I get wrong more often come up more often
         function letterWeight(letter) {
             const s = getStats(letter);
             return (s.wrong + 1) / (s.right + 1);
         }
-
-        const allLetters = [];
-        letterGroups.forEach(function (group) {
-            group.forEach(function (item) {
-                allLetters.push({ item: item, group: group });
-            });
-        });
 
         function pickLetter() {
             let total = 0;
@@ -1190,14 +1369,12 @@
                 entry = pickLetter();
             }
             quizAnswer = entry.item;
-            const group = entry.group;
-
             lastLetter = quizAnswer.letter;
             document.getElementById("quiz-letter").textContent = quizAnswer.letter;
 
             const options = document.getElementById("quiz-options");
             options.innerHTML = "";
-            shuffle(group).forEach(function (item) {
+            shuffle(entry.group).forEach(function (item) {
                 options.innerHTML += `<button class="quiz-option" data-wylie="${item.wylie}">${item.wylie}</button>`;
             });
 
@@ -1229,9 +1406,31 @@
             localStorage.setItem("letterStats", JSON.stringify(letterStats));
         }
 
+
+        // ===== 10. Script tab: syllable drill =====
+
+        const DRILL_LENGTH = 60;
+        const drill = document.getElementById("syllable-drill");
+        let drillTime = DRILL_LENGTH;
+        let drillScore = 0;
+        let drillTimer = null;
         let currentSyllable = null;
         let recentSyllables = [];
 
+        function clearDrillCard(text) {
+            document.getElementById("drill-syllable").textContent = text;
+            document.getElementById("drill-answer").textContent = "";
+            document.getElementById("drill-ipa").textContent = "";
+            drill.classList.remove("revealed");
+        }
+
+        function updateDrillStats() {
+            document.getElementById("drill-timer").textContent = drillTime;
+            document.getElementById("drill-score").textContent = drillScore;
+            document.getElementById("drill-best").textContent = "Best: " + bestScore;
+        }
+
+        // a random syllable, but not one of the last 2
         function nextSyllable() {
             let s = randomItem(syllables);
             while (recentSyllables.includes(s.wylie)) {
@@ -1244,29 +1443,7 @@
             }
 
             currentSyllable = s;
-            document.getElementById("drill-syllable").textContent = s.tibetan;
-            document.getElementById("drill-answer").textContent = "";
-            document.getElementById("drill-ipa").textContent = "";
-            drill.classList.remove("revealed");
-        }
-
-        document.getElementById("drill-syllable").addEventListener("click", function () {
-            document.getElementById("drill-answer").textContent = currentSyllable.wylie;
-            document.getElementById("drill-ipa").textContent = currentSyllable.ipa;
-            drill.classList.add("revealed");
-        });
-
-        const DRILL_LENGTH = 60;
-        const drill = document.getElementById("syllable-drill");
-        let drillTime = DRILL_LENGTH;
-        let drillScore = 0;
-        let drillTimer = null;
-        let bestScore = Number(localStorage.getItem("bestScore"));
-
-        function updateDrillStats() {
-            document.getElementById("drill-timer").textContent = drillTime;
-            document.getElementById("drill-score").textContent = drillScore;
-            document.getElementById("drill-best").textContent = "Best: " + bestScore;
+            clearDrillCard(s.tibetan);
         }
 
         function startDrill() {
@@ -1286,25 +1463,6 @@
             }
         }
 
-        document.getElementById("drill-start").addEventListener("click", startDrill);
-        updateDrillStats();
-
-        const readButton = document.getElementById("drill-read")
-        const missedButton = document.getElementById("drill-missed")
-
-        function rateRead() {
-            drillScore += 1;
-            nextSyllable();
-            updateDrillStats();
-        }
-
-        function rateMissed() {
-            nextSyllable();
-        }
-
-        readButton.addEventListener("click", rateRead);
-        missedButton.addEventListener("click", rateMissed);
-
         function endDrill() {
             clearInterval(drillTimer);
             drill.classList.remove("running");
@@ -1313,61 +1471,155 @@
                 localStorage.setItem("bestScore", bestScore);
             }
             updateDrillStats();
-
-            document.getElementById("drill-syllable").textContent = "Time's up!";
-            document.getElementById("drill-answer").textContent = "";
-            document.getElementById("drill-ipa").textContent = "";
-            drill.classList.remove("revealed");
+            clearDrillCard("Time's up!");
         }
 
-        const modeButtons = document.querySelectorAll("#script-modes button");
-
-        function showMode(mode) {
-            if (mode === "syllables") {
-                document.getElementById("script").classList.add("syllables");
-            } else {
-                document.getElementById("script").classList.remove("syllables");
-                stopDrillIfRunning();
-            }
-
-            modeButtons.forEach(function (btn) {
-                btn.classList.remove("active");
-            });
-            document.querySelector('#script-modes [data-mode="' + mode + '"]').classList.add("active");
-
-            localStorage.setItem("scriptMode", mode);
-        }
-
-        modeButtons.forEach(function (button) {
-            button.addEventListener("click", function () {
-                showMode(button.dataset.mode);
-            });
-        });
-
+        // used when leaving the drill (another tab or mode) in the middle of a round
         function stopDrillIfRunning() {
             if (drill.classList.contains("running")) {
                 endDrill();
-                document.getElementById("drill-syllable").textContent = "";
-                document.getElementById("drill-answer").textContent = "";
-                document.getElementById("drill-ipa").textContent = "";
+                clearDrillCard("");
             }
         }
 
-        newQuestion();
+        // tap the syllable to see the answer (only during a round)
+        document.getElementById("drill-syllable").addEventListener("click", function () {
+            if (!drill.classList.contains("running")) {
+                return;
+            }
+            document.getElementById("drill-answer").textContent = currentSyllable.wylie;
+            document.getElementById("drill-ipa").textContent = currentSyllable.ipa;
+            drill.classList.add("revealed");
+        });
+
+        document.getElementById("drill-start").addEventListener("click", startDrill);
+
+        document.getElementById("drill-read").addEventListener("click", function () {
+            drillScore += 1;
+            nextSyllable();
+            updateDrillStats();
+        });
+
+        document.getElementById("drill-missed").addEventListener("click", function () {
+            nextSyllable();
+        });
+
+
+        // ===== 11. Script tab: typing practice =====
+
+        const typingInput = document.getElementById("typing-input");
+        let typingTarget = "";
+        let typingStart = null;
+        let typingMistakes = 0;
+
+        function countSyllables(text) {
+            return text.split("་").filter(function (part) {
+                return part !== "";
+            }).length;
+        }
+
+        // Some keyboards build stacks with the halanta ྄ (letter + ྄ + letter).
+        // This turns that into the proper stacked letter, so it matches the target.
+        function cleanTyping(text) {
+            return text.replace(/྄([ཀ-ཬ])/g, function (match, letter) {
+                return String.fromCharCode(letter.charCodeAt(0) + 0x50);
+            })
+                .replace(/྄$/, "")
+                .normalize("NFD");
+        }
+
+        function showTypingStats(last) {
+            let text = "";
+            if (last) {
+                text += "Last: " + last.spm + " syllables/min, " + last.mistakes + (last.mistakes === 1 ? " mistake. " : " mistakes. ");
+            }
+            if (typingHistory.length > 0) {
+                let total = 0;
+                typingHistory.forEach(function (result) {
+                    total += result.spm;
+                });
+                text += "Average: " + Math.round(total / typingHistory.length) + " syllables/min";
+            }
+            document.getElementById("typing-stats").textContent = text;
+        }
+
+        function newTypingItem() {
+            typingTarget = randomItem(words).tibetan.normalize("NFD");
+            document.getElementById("typing-target").textContent = typingTarget;
+            typingInput.value = "";
+            typingInput.classList.remove("wrong", "done");
+            typingStart = null;
+            typingMistakes = 0;
+        }
+
+        typingInput.addEventListener("input", function () {
+            // already finished, waiting for the next word: ignore extra typing
+            if (typingInput.classList.contains("done")) {
+                return;
+            }
+            const typed = cleanTyping(typingInput.value);
+            if (typingStart === null) {
+                typingStart = Date.now();
+            }
+            if (typed === typingTarget) {
+                typingInput.classList.add("done");
+                typingInput.classList.remove("wrong");
+
+                const seconds = (Date.now() - typingStart) / 1000;
+                // pasted or finished in one keystroke: no time to measure, so don't record it
+                // (dividing by 0 seconds would give Infinity)
+                if (seconds > 0) {
+                    const spm = Math.round(countSyllables(typingTarget) / (seconds / 60));
+                    const record = { spm: spm, mistakes: typingMistakes };
+
+                    typingHistory.push(record);
+                    if (typingHistory.length > 20) {
+                        typingHistory.shift();
+                    }
+                    localStorage.setItem("typingHistory", JSON.stringify(typingHistory));
+                    showTypingStats(record);
+                }
+
+                setTimeout(newTypingItem, 700);
+            } else if (typingTarget.startsWith(typed)) {
+                typingInput.classList.remove("wrong");
+            } else {
+                // count a mistake once, not again for every key while it stays wrong
+                if (!typingInput.classList.contains("wrong")) {
+                    typingMistakes += 1;
+                }
+                typingInput.classList.add("wrong");
+            }
+        });
+
+        document.getElementById("typing-skip").addEventListener("click", newTypingItem);
+
+
+        // ===== 12. Startup =====
+
+        // fill every tab once
         buildQueue();
         showCard();
+        refreshDictionary();
+        showTrack(currentTrack);
+        newQuestion();
+        updateDrillStats();
+        newTypingItem();
+        showTypingStats();
 
+        // go back to where I was last time
+        // (read the saved lesson first: showScreen removes it)
         const savedLesson = localStorage.getItem("lesson");
         const savedTab = localStorage.getItem("tab");
+        const savedMode = localStorage.getItem("scriptMode");
         if (savedTab) {
             showScreen(savedTab);
         }
         if (savedLesson) {
             openLesson(Number(savedLesson));
         }
-        const scriptMode = localStorage.getItem("scriptMode");
-        if (scriptMode) {
-            showMode(scriptMode);
+        if (savedMode) {
+            showMode(savedMode);
         }
 
         if ("serviceWorker" in navigator) {
