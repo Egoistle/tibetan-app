@@ -194,6 +194,41 @@ The fricatives <span lang="bo">ཞ ཟ</span> stay low with or without a prefix:
         ]
     },
     {
+        title: "Reading 6: The la-dön particles",
+        summary: "One particle, seven spellings: ལ ར སུ ཏུ དུ རུ ན",
+        body: `This lesson is a bridge from reading into grammar. The <b>la-dön</b> (<span lang="bo">ལ་དོན་</span>, "the meaning of ལ") is a small particle written after a word. It works like an English preposition placed <b>after</b> the word instead of before it: "Lhasa-to", "house-in".
+<br><br>
+<b>What it means.</b> The main uses:
+<br>• <b>place</b>, in or at: "in the house"
+<br>• <b>destination</b>, to: "to Lhasa"
+<br>• <b>the person something is given or said to</b>: "to me", "for him"
+<br>• <b>change into</b>: "translated into Tibetan"
+<br>Grammar books traditionally list seven uses; these four cover most of what you'll meet.
+<br><br>
+<b>How it's spelled.</b> In written Tibetan the particle has seven forms. Which one you write depends on the <b>last letter of the syllable before it</b>, so this is where your suffix knowledge pays off:
+<br>• after <span lang="bo">ག བ</span> → <span lang="bo">ཏུ</span>
+<br>• after <span lang="bo">ང ད ན མ ར ལ</span> → <span lang="bo">དུ</span>
+<br>• after <span lang="bo">ས</span> (a suffix or a second suffix) → <span lang="bo">སུ</span>
+<br>• after no suffix, or the silent <span lang="bo">འ</span> → <span lang="bo">རུ</span>, or just <span lang="bo">ར</span> joined onto the syllable itself: <span lang="bo">ལྷ་ས</span> + <span lang="bo">ར</span> = <span lang="bo">ལྷ་སར</span>. A silent <span lang="bo">འ</span> gives way to it: <span lang="bo">བཀའ</span> + <span lang="bo">ར</span> = <span lang="bo">བཀར</span>.
+<br>• <span lang="bo">ན</span> and <span lang="bo">ལ</span> can follow anything.
+<br><br>
+<b>Reading tip.</b> When a syllable ends in an extra <span lang="bo">ར</span> that doesn't fit the spelling of the word you know, it is often this particle: <span lang="bo">ཁང་པར</span> is <span lang="bo">ཁང་པ</span> + <span lang="bo">ར</span>. Split it off and the word is easy to look up.
+<br><br>
+<b>In spoken Lhasa Tibetan</b> you mostly hear just two forms: <span lang="bo">ལ</span> [la], and <span lang="bo">ར</span> [r] after a syllable with no suffix. <span lang="bo">ཏུ དུ སུ རུ ན</span> belong mostly to written and literary Tibetan, set phrases and prayers. In the middle of a sentence <span lang="bo">ཏུ</span> and <span lang="bo">དུ</span> sound the same, [tu].`,
+        examples: [
+            { tibetan: "ལྷ་སར་", wylie: "lha sar", ipa: "/l̥a˥.sar˥/", english: "to / in Lhasa · no suffix → <span lang=\"bo\">ར</span> joined on" },
+            { tibetan: "ཁང་པར་", wylie: "khang par", ipa: "/kʰaŋ˥.par˥/", english: "in / to the house · <span lang=\"bo\">ཁང་པ</span> + <span lang=\"bo\">ར</span>" },
+            { tibetan: "ང་ལ་", wylie: "nga la", ipa: "/ŋa˩˧ la˩˧/", english: "to me, for me · <span lang=\"bo\">ལ</span> can follow anything" },
+            { tibetan: "བོད་ལ་", wylie: "bod la", ipa: "/pʰøʔ˩˧˨ la˩˧/", english: "to / in Tibet" },
+            { tibetan: "ཐོག་ཏུ་", wylie: "thog tu", ipa: "/tʰoʔ˥˧ tu˥/", english: "on top (of) · after <span lang=\"bo\">ག</span> → <span lang=\"bo\">ཏུ</span>" },
+            { tibetan: "བོད་སྐད་དུ་", wylie: "bod skad du", ipa: "/pʰøʔ˩˧˨.kɛʔ˥ tu˩˧/", english: "into Tibetan · after <span lang=\"bo\">ད</span> → <span lang=\"bo\">དུ</span>" },
+            { tibetan: "མང་དུ་", wylie: "mang du", ipa: "/maŋ˩˧ tu˩˧/", english: "in large numbers, a lot · after <span lang=\"bo\">ང</span> → <span lang=\"bo\">དུ</span>" },
+            { tibetan: "ཕྱོགས་སུ་", wylie: "phyogs su", ipa: "/tɕʰoʔ˥˧ su˥/", english: "in the direction (of) · after the second suffix <span lang=\"bo\">ས</span> → <span lang=\"bo\">སུ</span>" },
+            { tibetan: "ལྷ་ས་རུ་", wylie: "lha sa ru", ipa: "/l̥a˥.sa˥ ɹu˩˧/", english: "to Lhasa · the long form of <span lang=\"bo\">ལྷ་སར</span>, mostly in writing" },
+            { tibetan: "ལྷ་ས་ན་", wylie: "lha sa na", ipa: "/l̥a˥.sa˥ na˩˧/", english: "in Lhasa · <span lang=\"bo\">ན</span>, written style" }
+        ]
+    },
+    {
         title: "To be: ཡིན་ and རེད་",
         summary: "Personal vs. objective copula",
         body: "Lhasa Tibetan has several verbs for 'to be'. <span lang=\"bo\">ཡིན་</span> is used when speaking about yourself (and asking someone about themselves). <span lang=\"bo\">རེད་</span> is used for statements about other people and things.",
